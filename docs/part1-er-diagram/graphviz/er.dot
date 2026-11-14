@@ -1,0 +1,142 @@
+digraph ER {
+  graph [rankdir=LR, nodesep=0.5, ranksep=1.1, splines=true, fontname="Helvetica", pad=0.4,
+         label="Air Ticket Reservation System — ER Diagram\n(double rectangle = weak entity set, double diamond = identifying relationship, arrow = \"one\" side, double line = total participation, underline = primary key / discriminant)",
+         labelloc=b, fontsize=12];
+  node  [fontname="Helvetica", fontsize=11];
+  edge  [fontname="Helvetica", fontsize=10, arrowhead=none];
+
+  /* ---------- Strong entity sets ---------- */
+  Airport [shape=none, margin=0, label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4">
+      <TR><TD BGCOLOR="#dbe9ff"><B>Airport</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><U>name</U></TD></TR>
+      <TR><TD ALIGN="LEFT">city</TD></TR>
+      <TR><TD ALIGN="LEFT">country</TD></TR>
+      <TR><TD ALIGN="LEFT">airport_type</TD></TR>
+    </TABLE>>];
+
+  Airline [shape=none, margin=0, label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4">
+      <TR><TD BGCOLOR="#dbe9ff"><B>Airline</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><U>name</U></TD></TR>
+    </TABLE>>];
+
+  Customer [shape=none, margin=0, label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4">
+      <TR><TD BGCOLOR="#dbe9ff"><B>Customer</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><U>email</U></TD></TR>
+      <TR><TD ALIGN="LEFT">name</TD></TR>
+      <TR><TD ALIGN="LEFT">password</TD></TR>
+      <TR><TD ALIGN="LEFT">address</TD></TR>
+      <TR><TD ALIGN="LEFT">&nbsp;&nbsp;&nbsp;building_number</TD></TR>
+      <TR><TD ALIGN="LEFT">&nbsp;&nbsp;&nbsp;street</TD></TR>
+      <TR><TD ALIGN="LEFT">&nbsp;&nbsp;&nbsp;city</TD></TR>
+      <TR><TD ALIGN="LEFT">&nbsp;&nbsp;&nbsp;state</TD></TR>
+      <TR><TD ALIGN="LEFT">phone_number</TD></TR>
+      <TR><TD ALIGN="LEFT">passport_number</TD></TR>
+      <TR><TD ALIGN="LEFT">passport_expiration</TD></TR>
+      <TR><TD ALIGN="LEFT">passport_country</TD></TR>
+      <TR><TD ALIGN="LEFT">date_of_birth</TD></TR>
+    </TABLE>>];
+
+  Staff [shape=none, margin=0, label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4">
+      <TR><TD BGCOLOR="#dbe9ff"><B>Airline_Staff</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><U>username</U></TD></TR>
+      <TR><TD ALIGN="LEFT">password</TD></TR>
+      <TR><TD ALIGN="LEFT">first_name</TD></TR>
+      <TR><TD ALIGN="LEFT">last_name</TD></TR>
+      <TR><TD ALIGN="LEFT">date_of_birth</TD></TR>
+      <TR><TD ALIGN="LEFT">email</TD></TR>
+      <TR><TD ALIGN="LEFT">{ phone_number }</TD></TR>
+    </TABLE>>];
+
+  Ticket [shape=none, margin=0, label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4">
+      <TR><TD BGCOLOR="#dbe9ff"><B>Ticket</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><U>ticket_id</U></TD></TR>
+      <TR><TD ALIGN="LEFT">sold_price</TD></TR>
+      <TR><TD ALIGN="LEFT">card_type</TD></TR>
+      <TR><TD ALIGN="LEFT">card_number</TD></TR>
+      <TR><TD ALIGN="LEFT">name_on_card</TD></TR>
+      <TR><TD ALIGN="LEFT">card_expiration</TD></TR>
+      <TR><TD ALIGN="LEFT">purchase_datetime</TD></TR>
+    </TABLE>>];
+
+  /* ---------- Weak entity sets (double border) ---------- */
+  Airplane [shape=none, margin=0, label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
+      <TR><TD>
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4">
+        <TR><TD BGCOLOR="#ffe8c8"><B>Airplane</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><U>airplane_id</U></TD></TR>
+        <TR><TD ALIGN="LEFT">num_seats</TD></TR>
+        <TR><TD ALIGN="LEFT">manufacturer</TD></TR>
+        <TR><TD ALIGN="LEFT">age</TD></TR>
+      </TABLE>
+      </TD></TR>
+    </TABLE>>];
+
+  Flight [shape=none, margin=0, label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
+      <TR><TD>
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4">
+        <TR><TD BGCOLOR="#ffe8c8"><B>Flight</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><U>flight_number</U></TD></TR>
+        <TR><TD ALIGN="LEFT"><U>departure_datetime</U></TD></TR>
+        <TR><TD ALIGN="LEFT">arrival_datetime</TD></TR>
+        <TR><TD ALIGN="LEFT">base_price</TD></TR>
+        <TR><TD ALIGN="LEFT">status</TD></TR>
+      </TABLE>
+      </TD></TR>
+    </TABLE>>];
+
+  /* ---------- Relationship sets ---------- */
+  node [shape=diamond, style=filled, fillcolor="#eeeeee", height=0.7, width=1.4, fixedsize=false];
+  owns       [label="owns",       peripheries=2];
+  operates   [label="operates",   peripheries=2];
+  works_for  [label="works_for"];
+  uses       [label="uses"];
+  departs    [label="departs_from"];
+  arrives    [label="arrives_at"];
+  purchases  [label="purchases"];
+  for_flight [label="for"];
+  rates      [label="rates\n(rating, comment)"];
+
+  { rank=same; operates; departs; arrives; uses; }
+
+  /* ---------- Edges ---------- */
+  /* Airline 1 — owns — N Airplane (identifying, total on Airplane) */
+  Airline  -> owns     [arrowhead=normal, dir=back];
+  owns     -> Airplane [color="black:invis:black"];
+
+  /* Airline 1 — operates — N Flight (identifying, total on Flight) */
+  Airline  -> operates [arrowhead=normal, dir=back];
+  operates -> Flight   [color="black:invis:black"];
+
+  /* Airline 1 — works_for — N Staff (total on Staff) */
+  Airline  -> works_for [arrowhead=normal, dir=back];
+  works_for -> Staff    [color="black:invis:black"];
+
+  /* Airplane 1 — uses — N Flight (total on Flight) */
+  Airplane -> uses   [arrowhead=normal, dir=back];
+  uses     -> Flight [color="black:invis:black"];
+
+  /* Airport 1 — departs_from — N Flight ; Airport 1 — arrives_at — N Flight (total on Flight) */
+  Airport -> departs [arrowhead=normal, dir=back];
+  departs -> Flight  [color="black:invis:black"];
+  Airport -> arrives [arrowhead=normal, dir=back];
+  arrives -> Flight  [color="black:invis:black"];
+
+  /* Flight 1 — for — N Ticket (total on Ticket) */
+  Flight     -> for_flight [arrowhead=normal, dir=back];
+  for_flight -> Ticket     [color="black:invis:black"];
+
+  /* Customer 1 — purchases — N Ticket (partial: cancelled ticket has no customer) */
+  Customer  -> purchases [arrowhead=normal, dir=back];
+  purchases -> Ticket;
+
+  /* Customer M — rates — N Flight (partial both sides) */
+  Customer -> rates;
+  rates    -> Flight;
+}
