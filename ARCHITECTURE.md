@@ -22,6 +22,7 @@ Rules: one route file + one service file per base route (`public`, `auth`, `cust
 ```
 tm3098_part_3/
   Makefile                     make backend / frontend / backup / loadbackup
+  README.md                    what this is + how to run it
   ARCHITECTURE.md              this file
   PROGRESS.md                  decisions + progress log
   docs/                        problem-statement.pdf, er-diagram.png (Part 1), relational-schema.png (Part 2)
