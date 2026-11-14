@@ -49,7 +49,7 @@ backend/
 - [x] Read spec, Part 1 notes, Part 2 SQL
 - [x] `sql/create_tables.sql`: Part 2 schema, fixed 2 trailing-comma errors
 - [x] `sql/insert_data.sql`: official seed = Part 2 data (2 airlines, 6 airports, 4 airplanes, 4 customers, 2 staff, 12 flights, 12 tickets, 4 ratings).
-- [x] Part 1 and Part 2 files copied into `docs/` (ER diagrams, design notes, relational schema, queries + outputs, problem statement) with descriptive names; originals left in `tm3098_part_1/` and `tm3098_part_2/`. Part 2's SQL is not duplicated: it is `sql/create_tables.sql` and `sql/insert_data.sql`.
+- [x] Repo kept minimal: `docs/` holds only the problem statement, ER diagram and relational schema image. Part 2's SQL lives in `sql/` (`create_tables.sql`, `insert_data.sql`, `queries.sql`).
 - [x] `make backup` writes `sql/backup.sql` (mysqldump of `airport_db`, structure + data, GTID statements off so it restores on any server). `make loadbackup` restores it (replaces current data). Both tested: all 9 tables matched, and a restore removed a junk row and brought back a deleted ticket. **Re-run it right before hand-in** so it holds the final data.
 - [x] `sql/extra_demo_data.sql`: OPTIONAL, load after the seed. Adds a 5-seat Jet Blue plane + flight 601 (3 of 5 sold, shows the 60% surge price) and past flights 401-403 with tickets and ratings (fills the spending / report charts). Gives 16 flights, 21 tickets, 8 ratings.
 - [x] Verified schema and seed load cleanly in MySQL
@@ -91,5 +91,5 @@ backend/
 
 ## Notes
 
-- Part 2 folder (`tm3098_part_2/`) left as submitted. Part 3 keeps its own copy in `sql/`: seed byte-identical to Part 2's; schema is Part 2's with two trailing-comma syntax errors fixed. Copies of the Part 1 and Part 2 deliverables are in `docs/` (see `docs/README.md`).
+- Part 3 `sql/`: seed byte-identical to Part 2's; schema is Part 2's with two trailing-comma syntax errors fixed.
 - Test logins: `alice.chen@example.com` / `alice123`, staff `mlopez` / `staff123`.
