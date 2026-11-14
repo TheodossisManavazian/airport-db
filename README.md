@@ -2,7 +2,7 @@
 
 NYU CS-GY 6083 (Principles of Database Systems), Part 3. Customers search, buy, cancel and rate flights; airline staff manage flights and view reports.
 
-Stack: MySQL, FastAPI (Python), React (Vite). Everything runs locally. See `ARCHITECTURE.md` for the file layout and `PROGRESS.md` for design decisions.
+Stack: MySQL, FastAPI (Python), React (Vite). Everything runs locally. See `docs/ARCHITECTURE.md` for the file layout and `docs/PROGRESS.md` for design decisions.
 
 ## Requirements
 

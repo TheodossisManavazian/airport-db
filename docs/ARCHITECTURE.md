@@ -23,9 +23,10 @@ Rules: one route file + one service file per base route (`public`, `auth`, `cust
 tm3098_part_3/
   Makefile                     make backend / frontend / backup / loadbackup
   README.md                    what this is + how to run it
-  ARCHITECTURE.md              this file
-  PROGRESS.md                  decisions + progress log
-  docs/                        problem-statement.pdf, er-diagram.png (Part 1), relational-schema.png (Part 2)
+  docs/
+    ARCHITECTURE.md            this file
+    PROGRESS.md                decisions + progress log
+    problem-statement.pdf, er-diagram.png (Part 1), relational-schema.png (Part 2)
   sql/
     create_tables.sql          schema (creates airport_db, drops + recreates 9 tables)
     insert_data.sql            OFFICIAL seed = Part 2 data (2 airlines, 6 airports, 4 airplanes, 4 customers, 2 staff, 12 flights, 12 tickets, 4 ratings)
