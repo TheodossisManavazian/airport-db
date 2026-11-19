@@ -18,6 +18,12 @@ def _blank_to_none(value: str | None) -> str | None:
     return value or None
 
 
+# ---- dashboard ---------------------------------------------------------------
+@router.get("/summary")
+def summary(user: dict = Depends(auth.require_staff)):
+    return staff_service.summary(user["airline_name"])
+
+
 # ---- flights -----------------------------------------------------------------
 @router.get("/flights")
 def list_flights(

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { api } from '../../api'
+import { api, money } from '../../api'
 import AirportSelect from '../../components/AirportSelect'
 import FlightTable from '../../components/FlightTable'
 import { ErrorMsg, OkMsg } from '../../components/Msg'
@@ -12,6 +12,7 @@ export default function StaffFlights() {
   const [flights, setFlights] = useState(null)
   const [error, setError] = useState('')
   const [ok, setOk] = useState('')
+  const [summary, setSummary] = useState(null)
   const [open, setOpen] = useState(null) // { flight, customers }
   const set = (k) => (e) => setFilters({ ...filters, [k]: e.target.value })
 
@@ -23,7 +24,10 @@ export default function StaffFlights() {
       setError(err.message)
     }
   }, [])
-  useEffect(() => { load({}) }, [load])
+  const loadSummary = useCallback(() => {
+    api('/staff/summary').then(setSummary).catch((e) => setError(e.message))
+  }, [])
+  useEffect(() => { load({}); loadSummary() }, [load, loadSummary])
 
   const showCustomers = async (f) => {
     setError('')
@@ -46,6 +50,7 @@ export default function StaffFlights() {
       })
       setOk(`Flight ${f.flight_num} is now ${status}.`)
       load(filters)
+      loadSummary()
     } catch (err) {
       setError(err.message)
     }
@@ -65,6 +70,15 @@ export default function StaffFlights() {
   return (
     <>
       <h1>Flights</h1>
+      {summary && (
+        <div className="stats">
+          <div className="stat"><b>{summary.next_30_days.flights}</b>Flights, next 30 days</div>
+          <div className="stat"><b>{summary.next_30_days.delayed_count}</b>Delayed</div>
+          <div className="stat"><b>{summary.next_30_days.canceled_count}</b>Canceled</div>
+          <div className="stat"><b>{summary.this_month.tickets_sold}</b>Tickets sold this month</div>
+          <div className="stat"><b>{money(summary.this_month.revenue)}</b>Revenue this month</div>
+        </div>
+      )}
       <div className="card">
         <form className="row" onSubmit={(e) => { e.preventDefault(); load(filters) }}>
           <label>From date<input type="date" value={filters.start} onChange={set('start')} /></label>

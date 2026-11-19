@@ -43,3 +43,10 @@ th { background: #eef1f5; font-weight: 600; }
 .stat { background: #eef1f5; border-radius: 8px; padding: 10px 16px; } .stat b { display: block; font-size: 20px; }
 .inline-form { background: #f3f6fb; border: 1px solid var(--line); border-radius: 6px; padding: 10px; margin-top: 6px; }
 .scroll { overflow-x: auto; }
+
+.seatbar { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; }
+.seatbar-track { background: #e8ecf1; border-radius: 4px; height: 8px; width: 70px; }
+.seatbar-fill { background: var(--ok); height: 100%; border-radius: 4px; }
+.seatbar-fill.hot { background: var(--warn); }
+.next-trip { border-left: 4px solid var(--brand); }
+.next-trip h2 { margin-top: 0; }

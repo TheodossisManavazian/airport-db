@@ -223,6 +223,29 @@ def sales_summary(conn, airline_name, start, end):
     return dict(row)
 
 
+def top_destinations(conn, airline_name, start, end, limit):
+    """Most popular arrival airports by tickets purchased in a range."""
+    sql = '''
+        SELECT f.arrival_airport AS airport, arr.city AS city, COUNT(*) AS tickets
+        FROM ticket t
+        JOIN flight f ON f.airline_name = t.airline_name
+                     AND f.flight_num = t.flight_num
+                     AND f.departure_datetime = t.departure_datetime
+        JOIN airport arr ON arr.name = f.arrival_airport
+        WHERE t.airline_name = :airline_name
+          AND t.purchase_datetime >= :start
+          AND t.purchase_datetime <= :end
+        GROUP BY f.arrival_airport, arr.city
+        ORDER BY tickets DESC, f.arrival_airport
+        LIMIT :limit
+    '''
+    rows = conn.execute(
+        text(sql),
+        {"airline_name": airline_name, "start": start, "end": end, "limit": limit},
+    )
+    return [dict(r) for r in rows.mappings()]
+
+
 def monthly_sales(conn, airline_name, start, end):
     sql = '''
         SELECT DATE_FORMAT(purchase_datetime, '%Y-%m') AS month,

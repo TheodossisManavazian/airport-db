@@ -1,5 +1,16 @@
 import { fmtDateTime, money } from '../api'
 
+// How full a flight is. Turns orange at 60% (where the +25% surge price starts).
+function SeatBar({ sold, total }) {
+  const pct = total ? Math.round((sold * 100) / total) : 0
+  return (
+    <div className="seatbar" title={`${sold} of ${total} seats sold`}>
+      <div className="seatbar-track"><div className={`seatbar-fill${pct >= 60 ? ' hot' : ''}`} style={{ width: `${pct}%` }} /></div>
+      <span>{total - sold} left</span>
+    </div>
+  )
+}
+
 // Generic flight list. Optional columns appear only if the data has them.
 // `actions(flight)` renders the last column (buttons / forms).
 export default function FlightTable({ flights, actions, actionsLabel = '' }) {
@@ -8,6 +19,7 @@ export default function FlightTable({ flights, actions, actionsLabel = '' }) {
   const f0 = flights[0]
   const hasPrice = f0.current_price != null
   const hasSold = f0.sold_price != null
+  const hasSeats = f0.num_seats != null && f0.seats_sold != null
   return (
     <table>
       <thead>
@@ -21,7 +33,7 @@ export default function FlightTable({ flights, actions, actionsLabel = '' }) {
           <th>Arrives</th>
           <th>Status</th>
           {hasPrice && <th>Price</th>}
-          {hasPrice && <th>Seats left</th>}
+          {hasSeats && <th>Seats</th>}
           {hasSold && <th>Paid</th>}
           {actions && <th>{actionsLabel}</th>}
         </tr>
@@ -44,7 +56,7 @@ export default function FlightTable({ flights, actions, actionsLabel = '' }) {
               <span className={`status ${f.status}`}>{f.status}</span>
             </td>
             {hasPrice && <td>{money(f.current_price)}</td>}
-            {hasPrice && <td>{f.seats_left}</td>}
+            {hasSeats && <td><SeatBar sold={f.seats_sold} total={f.num_seats} /></td>}
             {hasSold && <td>{money(f.sold_price)}</td>}
             {actions && <td>{actions(f)}</td>}
           </tr>

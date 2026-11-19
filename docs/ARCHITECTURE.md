@@ -91,6 +91,7 @@ Generated, not source: `backend/.venv/`, `frontend/node_modules/`, `frontend/dis
 | POST `/ratings` | `rate` | `ticket.has_taken`, `rates.upsert` |
 | GET `/spending` | `spending` | `ticket.total_spent`, `ticket.monthly_spent` |
 | **Staff** `/api/staff` | `staff_service` | |
+| GET `/summary` | `summary` | `flight.status_counts`, `ticket.sales_summary` |
 | GET `/flights` | `list_flights` | `flight.list_for_airline` |
 | GET `/flights/customers` | `flight_customers` | `ticket.list_customers_for_flight` |
 | POST `/flights` | `create_flight` | `flight.insert` |
@@ -100,7 +101,7 @@ Generated, not source: `backend/.venv/`, `frontend/node_modules/`, `frontend/dis
 | GET `/ratings` | `flight_ratings` | `rates.summary_for_airline`, `rates.list_for_flight` |
 | GET `/frequent-customers` | `frequent_customers` | `ticket.top_customers` |
 | GET `/customer-flights` | `customer_flights` | `ticket.list_for_customer` (airline filter) |
-| GET `/reports/sales` | `sales_report` | `ticket.sales_summary`, `ticket.monthly_sales` |
+| GET `/reports/sales` | `sales_report` | `ticket.sales_summary`, `ticket.monthly_sales`, `ticket.top_destinations` |
 | GET `/reports/revenue` | `revenue` | `ticket.sales_summary` (30 days, 365 days) |
 
 ## Database tables -> DAO
@@ -124,18 +125,18 @@ Generated, not source: `backend/.venv/`, `frontend/node_modules/`, `frontend/dis
 | `Home` (`/`) | public | `FlightSearch` (airports, flights), `FlightStatus` (airlines, flight-numbers, flight-status) |
 | `Login` (`/login`) | public | auth/login |
 | `Register` (`/register`) | public | public/airlines, auth/register/customer, auth/register/staff |
-| `MyFlights` (`/customer`) | customer | customer/flights, DELETE customer/tickets, POST customer/ratings |
+| `MyFlights` (`/customer`) | customer | customer/flights (next-trip card), DELETE customer/tickets, POST customer/ratings |
 | `SearchAndBuy` (`/customer/search`) | customer | `FlightSearch` + POST customer/tickets |
 | `Spending` (`/customer/spending`) | customer | customer/spending |
-| `Flights` (`/staff`) | staff | staff/flights, staff/flights/customers, PATCH staff/flights/status |
+| `Flights` (`/staff`) | staff | staff/summary (dashboard cards), staff/flights, staff/flights/customers, PATCH staff/flights/status |
 | `CreateFlight` | staff | staff/airports, staff/airplanes, POST staff/flights |
 | `Airplanes`, `Airports` | staff | staff/airplanes, staff/airports (GET + POST) |
 | `Ratings` | staff | staff/ratings |
 | `Customers` | staff | staff/frequent-customers, staff/customer-flights |
-| `Reports` | staff | staff/reports/sales, staff/reports/revenue |
+| `Reports` | staff | staff/reports/sales (incl. top destinations), staff/reports/revenue |
 | `Nav` (all pages) | all | auth/logout; links shown per role |
 
-Components: `FlightTable` (flight list), `FlightSearch` / `FlightStatus` (public lookups), `AirportSelect` (airport dropdown), `BarChart` (chart without a library), `Msg` (error / success banners), `Nav` (role-based links + logout).
+Components: `FlightTable` (flight list, seat-fill bar), `FlightSearch` / `FlightStatus` (public lookups), `AirportSelect` (airport dropdown), `BarChart` (chart without a library), `Msg` (error / success banners), `Nav` (role-based links + logout).
 
 ## Business rules (where)
 

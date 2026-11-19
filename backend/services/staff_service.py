@@ -59,6 +59,17 @@ def change_status(airline_name: str, flight_num: str, departure_datetime: dateti
         raise AppError("Flight not found for your airline.", 404)
 
 
+def summary(airline_name: str) -> dict:
+    """Dashboard numbers: next 30 days of flights, delays/cancellations, this month's sales."""
+    now = datetime.now()
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    with transaction() as conn:
+        return {
+            "next_30_days": flight_dao.status_counts(conn, airline_name, now, now + timedelta(days=30)),
+            "this_month": ticket_dao.sales_summary(conn, airline_name, month_start, now),
+        }
+
+
 # ---- airplanes / airports ----------------------------------------------------
 def list_airplanes(airline_name: str) -> list[dict]:
     with transaction() as conn:
@@ -129,9 +140,11 @@ def sales_report(airline_name: str, start: date | None, end: date | None) -> dic
     with transaction() as conn:
         summary = ticket_dao.sales_summary(conn, airline_name, start_dt, end_dt)
         rows = ticket_dao.monthly_sales(conn, airline_name, start_dt, end_dt)
+        destinations = ticket_dao.top_destinations(conn, airline_name, start_dt, end_dt, 5)
     return {
         **summary,
         "period": {"start": start_dt, "end": end_dt},
+        "top_destinations": destinations,
         "monthly": fill_months(rows, start_dt, end_dt, {"tickets_sold": 0, "revenue": 0}),
     }
 

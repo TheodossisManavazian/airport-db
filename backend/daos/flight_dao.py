@@ -171,3 +171,20 @@ def update_status(conn, airline_name, flight_num, departure_datetime, status) ->
         },
     )
     return result.rowcount
+
+
+def status_counts(conn, airline_name, start, end):
+    """{flights, delayed_count, canceled_count} for one airline's flights departing in a range."""
+    sql = '''
+        SELECT COUNT(*) AS flights,
+               COALESCE(SUM(status = 'delayed'), 0) AS delayed_count,
+               COALESCE(SUM(status = 'canceled'), 0) AS canceled_count
+        FROM flight
+        WHERE airline_name = :airline_name
+          AND departure_datetime >= :start
+          AND departure_datetime <= :end
+    '''
+    row = conn.execute(
+        text(sql), {"airline_name": airline_name, "start": start, "end": end}
+    ).mappings().first()
+    return {k: int(v) for k, v in row.items()}

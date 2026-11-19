@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { api, money } from '../../api'
+import { api, fmtDateTime, money } from '../../api'
 import AirportSelect from '../../components/AirportSelect'
 import FlightTable from '../../components/FlightTable'
 import { ErrorMsg, OkMsg } from '../../components/Msg'
@@ -13,12 +13,14 @@ export default function MyFlights() {
   const [error, setError] = useState('')
   const [ok, setOk] = useState('')
   const [rating, setRating] = useState(null) // ticket being rated: {ticket_id, rating, comment}
+  const [isDefault, setIsDefault] = useState(true) // showing the default upcoming list
   const [confirming, setConfirming] = useState(null) // ticket_id awaiting cancel confirmation
 
   const load = useCallback(async (f) => {
     setError('')
     try {
       setFlights(await api('/customer/flights', { params: f }))
+      setIsDefault(!Object.values(f).some(Boolean))
     } catch (err) {
       setError(err.message)
     }
@@ -102,6 +104,16 @@ export default function MyFlights() {
   return (
     <>
       <h1>My flights</h1>
+      {isDefault && flights && flights.length > 0 && (
+        <div className="card next-trip">
+          <h2>Next trip</h2>
+          <p>
+            <b>{flights[0].departure_city}</b> to <b>{flights[0].arrival_city}</b> on {flights[0].airline_name} {flights[0].flight_num}
+            , departs {fmtDateTime(flights[0].departure_datetime)}{' '}
+            <span className={`status ${flights[0].status}`}>{flights[0].status}</span>
+          </p>
+        </div>
+      )}
       <div className="card">
         <form className="row" onSubmit={(e) => { e.preventDefault(); load(filters) }}>
           <label>From date<input type="date" value={filters.start} onChange={set('start')} /></label>

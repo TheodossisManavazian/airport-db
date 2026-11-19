@@ -56,6 +56,10 @@ export default function Reports() {
               <div className="stat"><b>{report.tickets_sold}</b>Tickets sold, {fmtDate(report.period.start)} to {fmtDate(report.period.end)}</div>
               <div className="stat"><b>{money(report.revenue)}</b>Revenue in this range</div>
             </div>
+            <h2>Top destinations</h2>
+            {report.top_destinations.length === 0 ? <p className="muted">No tickets sold in this range.</p> : (
+              <BarChart rows={report.top_destinations.map((d) => ({ ...d, label: `${d.airport} (${d.city})` }))} labelKey="label" valueKey="tickets" />
+            )}
             <h2>Tickets sold per month</h2>
             <BarChart rows={report.monthly} labelKey="month" valueKey="tickets_sold" />
             <table style={{ marginTop: 14, maxWidth: 460 }}>
