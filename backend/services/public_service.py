@@ -40,11 +40,6 @@ def search_flights(source, destination, depart_date: date | None, return_date: d
     return result
 
 
-def list_flight_numbers(airline_name: str) -> list[str]:
-    with transaction() as conn:
-        return flight_dao.list_flight_numbers(conn, airline_name)
-
-
 def flight_status(airline_name: str, flight_num: str, on_date: date | None) -> list[dict]:
     with transaction() as conn:
         return flight_dao.get_status(conn, airline_name, flight_num, on_date)

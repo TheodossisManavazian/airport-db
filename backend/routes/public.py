@@ -35,11 +35,6 @@ def search_flights(
     )
 
 
-@router.get("/flight-numbers")
-def flight_numbers(airline_name: str = Query(min_length=1, max_length=50)):
-    return public_service.list_flight_numbers(airline_name)
-
-
 @router.get("/flight-status")
 def flight_status(
     airline_name: str = Query(min_length=1, max_length=50),

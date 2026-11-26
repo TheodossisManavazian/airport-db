@@ -68,7 +68,7 @@ backend/
 - [x] FastAPI serves the built frontend (`frontend/dist`) so the demo is one process on one URL. Path traversal checked.
 - [x] Browser-tested with real clicks: login/logout (goodbye message), customer flights + past flights + ratings, spending, search, buy (validation error then success), inline cancel, staff flights + customer list, reports, ratings, customers, create-flight form, role redirect.
 
-- [x] Dropdowns instead of free text so bad values can't be entered: airport From/To on public search, Search & Buy, My Flights and staff Flights; airline + flight number (follows the chosen airline) on flight status. New public endpoints `GET /api/public/airports` and `GET /api/public/flight-numbers`.
+- [x] Dropdowns instead of free text so bad values can't be entered: airport From/To on public search, Search & Buy, My Flights and staff Flights; airline on flight status (flight number stays a text box, as in the spec). New public endpoint `GET /api/public/airports`.
 - [x] Polish: staff home dashboard cards (`GET /api/staff/summary`: flights next 30 days, delayed, canceled, tickets and revenue this month), seat-fill bar in flight tables (orange at 60% = surge), customer next-trip card, top destinations chart in staff Reports.
 
 ### Run it

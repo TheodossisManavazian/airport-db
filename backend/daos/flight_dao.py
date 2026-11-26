@@ -37,18 +37,6 @@ def search(conn, source, destination, depart_date):
     return [dict(r) for r in rows.mappings()]
 
 
-def list_flight_numbers(conn, airline_name):
-    """Distinct flight numbers an airline operates (for the status dropdown)."""
-    sql = '''
-        SELECT DISTINCT flight_num
-        FROM flight
-        WHERE airline_name = :airline_name
-        ORDER BY flight_num
-    '''
-    rows = conn.execute(text(sql), {"airline_name": airline_name})
-    return [r["flight_num"] for r in rows.mappings()]
-
-
 def get_status(conn, airline_name, flight_num, on_date):
     """Flights matching airline + number, optionally departing or arriving on a date."""
     sql = '''

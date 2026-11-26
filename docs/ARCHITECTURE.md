@@ -77,7 +77,6 @@ Generated, not source: `backend/.venv/`, `frontend/node_modules/`, `frontend/dis
 | GET `/airlines` | `list_airlines` | `airline.list_all` |
 | GET `/airports` | `list_airports` | `airport.list_all` |
 | GET `/flights` (one way / round trip) | `search_flights` | `flight.search` (twice for round trip) |
-| GET `/flight-numbers` | `list_flight_numbers` | `flight.list_flight_numbers` |
 | GET `/flight-status` | `flight_status` | `flight.get_status` |
 | **Auth** `/api/auth` | `auth_service` | |
 | POST `/register/customer` | `register_customer` | `customer.insert` |
@@ -122,7 +121,7 @@ Generated, not source: `backend/.venv/`, `frontend/node_modules/`, `frontend/dis
 
 | Page (route) | Role | Uses |
 |---|---|---|
-| `Home` (`/`) | public | `FlightSearch` (airports, flights), `FlightStatus` (airlines, flight-numbers, flight-status) |
+| `Home` (`/`) | public | `FlightSearch` (airports, flights), `FlightStatus` (airlines, flight-status) |
 | `Login` (`/login`) | public | auth/login |
 | `Register` (`/register`) | public | public/airlines, auth/register/customer, auth/register/staff |
 | `MyFlights` (`/customer`) | customer | customer/flights (next-trip card), DELETE customer/tickets, POST customer/ratings |
