@@ -18,7 +18,8 @@ def search(conn, source, destination, depart_date):
                (SELECT COUNT(*) FROM ticket t
                  WHERE t.airline_name = f.airline_name
                    AND t.flight_num = f.flight_num
-                   AND t.departure_datetime = f.departure_datetime) AS seats_sold
+                   AND t.departure_datetime = f.departure_datetime
+                   AND t.canceled_datetime IS NULL) AS seats_sold
         FROM flight f
         JOIN airport dep ON dep.name = f.departure_airport
         JOIN airport arr ON arr.name = f.arrival_airport
@@ -47,7 +48,8 @@ def get_status(conn, airline_name, flight_num, on_date):
                (SELECT COUNT(*) FROM ticket t
                  WHERE t.airline_name = f.airline_name
                    AND t.flight_num = f.flight_num
-                   AND t.departure_datetime = f.departure_datetime) AS seats_sold
+                   AND t.departure_datetime = f.departure_datetime
+                   AND t.canceled_datetime IS NULL) AS seats_sold
         FROM flight f
         JOIN airport dep ON dep.name = f.departure_airport
         JOIN airport arr ON arr.name = f.arrival_airport
@@ -76,7 +78,8 @@ def list_for_airline(conn, airline_name, start, end, source, destination):
                (SELECT COUNT(*) FROM ticket t
                  WHERE t.airline_name = f.airline_name
                    AND t.flight_num = f.flight_num
-                   AND t.departure_datetime = f.departure_datetime) AS seats_sold
+                   AND t.departure_datetime = f.departure_datetime
+                   AND t.canceled_datetime IS NULL) AS seats_sold
         FROM flight f
         JOIN airport dep ON dep.name = f.departure_airport
         JOIN airport arr ON arr.name = f.arrival_airport

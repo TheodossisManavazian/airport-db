@@ -284,11 +284,13 @@ CREATE TABLE `ticket` (
   `name_on_card` varchar(100) DEFAULT NULL,
   `card_expiration` date DEFAULT NULL,
   `purchase_datetime` datetime DEFAULT NULL,
+  `canceled_datetime` datetime DEFAULT NULL,
   PRIMARY KEY (`ticket_id`),
   KEY `airline_name` (`airline_name`,`flight_num`,`departure_datetime`),
   KEY `customer_email` (`customer_email`),
   CONSTRAINT `ticket_ibfk_1` FOREIGN KEY (`airline_name`, `flight_num`, `departure_datetime`) REFERENCES `flight` (`airline_name`, `flight_num`, `departure_datetime`),
   CONSTRAINT `ticket_ibfk_2` FOREIGN KEY (`customer_email`) REFERENCES `customer` (`email`),
+  CONSTRAINT `chk_card_type` CHECK ((`card_type` in (_utf8mb4'credit',_utf8mb4'debit'))),
   CONSTRAINT `ticket_chk_1` CHECK ((`sold_price` >= 0))
 ) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -299,7 +301,7 @@ CREATE TABLE `ticket` (
 
 LOCK TABLES `ticket` WRITE;
 /*!40000 ALTER TABLE `ticket` DISABLE KEYS */;
-INSERT INTO `ticket` VALUES (1,'Jet Blue','201','2026-09-10 08:00:00','alice.chen@example.com',119.00,'credit','4111111111111111','Alice Chen','2028-07-31','2026-08-20 14:22:00'),(2,'Jet Blue','201','2026-09-10 08:00:00','bob.martinez@example.com',119.00,'debit','4000056655665556','Bob Martinez','2027-03-31','2026-08-25 09:10:00'),(3,'Jet Blue','202','2026-09-14 18:00:00','alice.chen@example.com',119.00,'credit','4111111111111111','Alice Chen','2028-07-31','2026-08-20 14:25:00'),(4,'Jet Blue','101','2026-10-03 13:00:00','wei.zhang@example.com',899.00,'credit','5555555555554444','Wei Zhang','2029-01-31','2026-09-01 20:05:00'),(5,'Jet Blue','301','2026-10-20 07:00:00','priya.patel@example.com',279.00,'debit','5200828282828210','Priya Patel','2028-11-30','2026-10-01 11:45:00'),(6,'Jet Blue','101','2026-12-15 13:00:00','wei.zhang@example.com',899.00,'credit','5555555555554444','Wei Zhang','2029-01-31','2026-10-28 21:30:00'),(7,'Jet Blue','102','2026-12-22 15:00:00','wei.zhang@example.com',949.00,'credit','5555555555554444','Wei Zhang','2029-01-31','2026-10-28 21:32:00'),(8,'Jet Blue','101','2026-12-15 13:00:00','alice.chen@example.com',899.00,'credit','4111111111111111','Alice Chen','2028-07-31','2026-11-02 10:15:00'),(9,'Jet Blue','301','2026-12-01 07:00:00','bob.martinez@example.com',279.00,'debit','4000056655665556','Bob Martinez','2027-03-31','2026-11-05 16:40:00'),(10,'Jet Blue','302','2026-12-05 22:00:00','bob.martinez@example.com',299.00,'debit','4000056655665556','Bob Martinez','2027-03-31','2026-11-05 16:42:00'),(11,'Jet Blue','201','2027-01-10 08:00:00','priya.patel@example.com',119.00,'debit','5200828282828210','Priya Patel','2028-11-30','2026-11-06 08:05:00'),(12,'Emirates','206','2026-12-10 22:30:00','wei.zhang@example.com',850.00,'debit','5200828282828210','Wei Zhang','2028-11-30','2026-11-06 08:05:00');
+INSERT INTO `ticket` VALUES (1,'Jet Blue','201','2026-09-10 08:00:00','alice.chen@example.com',119.00,'credit','4111111111111111','Alice Chen','2028-07-31','2026-08-20 14:22:00',NULL),(2,'Jet Blue','201','2026-09-10 08:00:00','bob.martinez@example.com',119.00,'debit','4000056655665556','Bob Martinez','2027-03-31','2026-08-25 09:10:00',NULL),(3,'Jet Blue','202','2026-09-14 18:00:00','alice.chen@example.com',119.00,'credit','4111111111111111','Alice Chen','2028-07-31','2026-08-20 14:25:00',NULL),(4,'Jet Blue','101','2026-10-03 13:00:00','wei.zhang@example.com',899.00,'credit','5555555555554444','Wei Zhang','2029-01-31','2026-09-01 20:05:00',NULL),(5,'Jet Blue','301','2026-10-20 07:00:00','priya.patel@example.com',279.00,'debit','5200828282828210','Priya Patel','2028-11-30','2026-10-01 11:45:00',NULL),(6,'Jet Blue','101','2026-12-15 13:00:00','wei.zhang@example.com',899.00,'credit','5555555555554444','Wei Zhang','2029-01-31','2026-10-28 21:30:00',NULL),(7,'Jet Blue','102','2026-12-22 15:00:00','wei.zhang@example.com',949.00,'credit','5555555555554444','Wei Zhang','2029-01-31','2026-10-28 21:32:00',NULL),(8,'Jet Blue','101','2026-12-15 13:00:00','alice.chen@example.com',899.00,'credit','4111111111111111','Alice Chen','2028-07-31','2026-11-02 10:15:00',NULL),(9,'Jet Blue','301','2026-12-01 07:00:00','bob.martinez@example.com',279.00,'debit','4000056655665556','Bob Martinez','2027-03-31','2026-11-05 16:40:00',NULL),(10,'Jet Blue','302','2026-12-05 22:00:00','bob.martinez@example.com',299.00,'debit','4000056655665556','Bob Martinez','2027-03-31','2026-11-05 16:42:00',NULL),(11,'Jet Blue','201','2027-01-10 08:00:00','priya.patel@example.com',119.00,'debit','5200828282828210','Priya Patel','2028-11-30','2026-11-06 08:05:00',NULL),(12,'Emirates','206','2026-12-10 22:30:00','wei.zhang@example.com',850.00,'debit','5200828282828210','Wei Zhang','2028-11-30','2026-11-06 08:05:00',NULL);
 /*!40000 ALTER TABLE `ticket` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -312,4 +314,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-11-14 14:02:59
+-- Dump completed on 2026-12-01 18:43:41

@@ -28,7 +28,7 @@ tm3098_part_3/
     PROGRESS.md                decisions + progress log
     problem-statement.pdf, er-diagram.png (Part 1), relational-schema.png (Part 2)
   sql/
-    create_tables.sql          schema (creates airport_db, drops + recreates 9 tables)
+    create_tables.sql          schema (creates airport_db, drops + recreates 9 tables). Part 2 schema + trailing-comma fixes, `ticket.canceled_datetime`, CHECK on `card_type`
     insert_data.sql            OFFICIAL seed = Part 2 data (2 airlines, 6 airports, 4 airplanes, 4 customers, 2 staff, 12 flights, 12 tickets, 4 ratings)
     extra_demo_data.sql        OPTIONAL extras on top of the seed (16 flights, 21 tickets, 8 ratings in total)
     queries.sql                Part 2's 4 required queries (a-d)
@@ -86,7 +86,7 @@ Generated, not source: `backend/.venv/`, `frontend/node_modules/`, `frontend/dis
 | **Customer** `/api/customer` | `customer_service` | |
 | GET `/flights` | `my_flights` | `ticket.list_for_customer` |
 | POST `/tickets` (purchase) | `purchase` | `flight.get_for_update`, `ticket.count_for_flight`, `ticket.insert` |
-| DELETE `/tickets/{id}` (cancel) | `cancel` | `ticket.get_owned`, `ticket.delete` |
+| DELETE `/tickets/{id}` (cancel) | `cancel` | `ticket.get_owned`, `ticket.cancel` |
 | POST `/ratings` | `rate` | `ticket.has_taken`, `rates.upsert` |
 | GET `/spending` | `spending` | `ticket.total_spent`, `ticket.monthly_spent` |
 | **Staff** `/api/staff` | `staff_service` | |
@@ -143,7 +143,7 @@ Components: `FlightTable` (flight list, seat-fill bar), `FlightSearch` / `Flight
 |---|---|
 | Price = base; x1.25 when >= 60% of seats sold | `utils.current_price`, used by `public_service` (display) and `customer_service.purchase` (charged) |
 | Cannot oversell: flight row locked (`FOR UPDATE`), then count, then insert | `customer_service.purchase` + `flight_dao.get_for_update` |
-| Seat freed on cancel (ticket row deleted) | `ticket_dao.delete` |
+| Cancel keeps the ticket row (`canceled_datetime` set) so purchase history survives; seat freed because every count, list and total uses active tickets only (`canceled_datetime IS NULL`) | `ticket_dao.cancel`, all `ticket_dao` / `flight_dao` counts |
 | Cancel only if departure > 24 h away | `customer_service.cancel` |
 | Rate only a flight you hold a ticket on that has landed; re-rating overwrites | `customer_service.rate`, `ticket_dao.has_taken`, `rates_dao.upsert` |
 | Default views: my flights = future; staff flights = next 30 days; spending = past year + last 6 months | `customer_service`, `staff_service` |
@@ -168,7 +168,7 @@ Components: `FlightTable` (flight list, seat-fill bar), `FlightSearch` / `Flight
 
 | Goal | Command |
 |---|---|
-| Load the database (official seed) | `mysql -u root < sql/create_tables.sql` then `(echo "USE airport_db;"; cat sql/insert_data.sql) \| mysql -u root` |
+| Load the database (official seed) | `mysql -u root < sql/create_tables.sql` then `mysql -u root < sql/insert_data.sql` |
 | Database backup for hand-in | `make backup` writes `sql/backup.sql` |
 | Restore the backup | `make loadbackup` (replaces the current tables and data in `airport_db`) |
 | Add the optional extras | `(echo "USE airport_db;"; cat sql/extra_demo_data.sql) \| mysql -u root` |

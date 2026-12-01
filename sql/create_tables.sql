@@ -101,10 +101,12 @@ CREATE TABLE ticket (
     name_on_card       VARCHAR(100),
     card_expiration    DATE,
     purchase_datetime  DATETIME,
+    canceled_datetime  DATETIME,
     FOREIGN KEY (airline_name, flight_num, departure_datetime) REFERENCES flight(airline_name, flight_num, departure_datetime),
     FOREIGN KEY (customer_email) REFERENCES customer(email),
 
-    CHECK (sold_price >= 0)
+    CHECK (sold_price >= 0),
+    CHECK (card_type IN ('credit', 'debit'))
 );
 
 CREATE TABLE rates (

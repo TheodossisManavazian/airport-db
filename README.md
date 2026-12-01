@@ -14,7 +14,7 @@ Load the database (creates `airport_db`, drops and recreates its tables):
 
 ```
 mysql -u root < sql/create_tables.sql
-(echo "USE airport_db;"; cat sql/insert_data.sql) | mysql -u root
+mysql -u root < sql/insert_data.sql
 ```
 
 Optional extra demo data (surge pricing, charts):

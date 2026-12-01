@@ -1,7 +1,9 @@
 """DAO for table `ticket`.
 
-A ticket row exists only while it is sold. Cancelling deletes the row, which
-frees the seat (seats_sold = number of ticket rows for the flight).
+Tickets are never deleted. Cancelling sets canceled_datetime, so purchase history
+is kept (a customer who cancels and buys again has two rows). An ACTIVE ticket has
+canceled_datetime IS NULL; every count, list and total below only uses active tickets,
+so a canceled ticket frees its seat and drops out of spending and sales.
 """
 from sqlalchemy import text
 
@@ -13,6 +15,7 @@ def count_for_flight(conn, airline_name, flight_num, departure_datetime) -> int:
         WHERE airline_name = :airline_name
           AND flight_num = :flight_num
           AND departure_datetime = :departure_datetime
+          AND canceled_datetime IS NULL
     '''
     return conn.execute(
         text(sql),
@@ -50,6 +53,7 @@ def get_owned(conn, ticket_id, customer_email):
                      AND f.departure_datetime = t.departure_datetime
         WHERE t.ticket_id = :ticket_id
           AND t.customer_email = :customer_email
+          AND t.canceled_datetime IS NULL
     '''
     row = conn.execute(
         text(sql), {"ticket_id": ticket_id, "customer_email": customer_email}
@@ -57,11 +61,14 @@ def get_owned(conn, ticket_id, customer_email):
     return dict(row) if row else None
 
 
-def delete(conn, ticket_id, customer_email) -> int:
+def cancel(conn, ticket_id, customer_email) -> int:
+    """Mark the ticket canceled (row kept for history). Returns rows changed."""
     sql = '''
-        DELETE FROM ticket
+        UPDATE ticket
+        SET canceled_datetime = NOW()
         WHERE ticket_id = :ticket_id
           AND customer_email = :customer_email
+          AND canceled_datetime IS NULL
     '''
     result = conn.execute(
         text(sql), {"ticket_id": ticket_id, "customer_email": customer_email}
@@ -92,6 +99,7 @@ def list_for_customer(conn, customer_email, start, end, source, destination, air
                          AND r.flight_num = t.flight_num
                          AND r.departure_datetime = t.departure_datetime
         WHERE t.customer_email = :customer_email
+          AND t.canceled_datetime IS NULL
           AND (:airline_name IS NULL OR f.airline_name = :airline_name)
           AND (:start IS NULL OR f.departure_datetime >= :start)
           AND (:end IS NULL OR f.departure_datetime <= :end)
@@ -125,6 +133,7 @@ def has_taken(conn, customer_email, airline_name, flight_num, departure_datetime
           AND t.airline_name = :airline_name
           AND t.flight_num = :flight_num
           AND t.departure_datetime = :departure_datetime
+          AND t.canceled_datetime IS NULL
           AND f.arrival_datetime < NOW()
         LIMIT 1
     '''
@@ -148,6 +157,7 @@ def list_customers_for_flight(conn, airline_name, flight_num, departure_datetime
         WHERE t.airline_name = :airline_name
           AND t.flight_num = :flight_num
           AND t.departure_datetime = :departure_datetime
+          AND t.canceled_datetime IS NULL
         ORDER BY c.name
     '''
     rows = conn.execute(
@@ -166,6 +176,7 @@ def total_spent(conn, customer_email, start, end):
         SELECT COALESCE(SUM(sold_price), 0)
         FROM ticket
         WHERE customer_email = :customer_email
+          AND canceled_datetime IS NULL
           AND purchase_datetime >= :start
           AND purchase_datetime <= :end
     '''
@@ -181,6 +192,7 @@ def monthly_spent(conn, customer_email, start, end):
                SUM(sold_price) AS total
         FROM ticket
         WHERE customer_email = :customer_email
+          AND canceled_datetime IS NULL
           AND purchase_datetime >= :start
           AND purchase_datetime <= :end
         GROUP BY month
@@ -199,6 +211,7 @@ def top_customers(conn, airline_name, since):
         FROM ticket t
         JOIN customer c ON c.email = t.customer_email
         WHERE t.airline_name = :airline_name
+          AND t.canceled_datetime IS NULL
           AND t.purchase_datetime >= :since
         GROUP BY c.email, c.name
         ORDER BY tickets DESC, c.name
@@ -214,6 +227,7 @@ def sales_summary(conn, airline_name, start, end):
                COALESCE(SUM(sold_price), 0) AS revenue
         FROM ticket
         WHERE airline_name = :airline_name
+          AND canceled_datetime IS NULL
           AND purchase_datetime >= :start
           AND purchase_datetime <= :end
     '''
@@ -233,6 +247,7 @@ def top_destinations(conn, airline_name, start, end, limit):
                      AND f.departure_datetime = t.departure_datetime
         JOIN airport arr ON arr.name = f.arrival_airport
         WHERE t.airline_name = :airline_name
+          AND t.canceled_datetime IS NULL
           AND t.purchase_datetime >= :start
           AND t.purchase_datetime <= :end
         GROUP BY f.arrival_airport, arr.city
@@ -253,6 +268,7 @@ def monthly_sales(conn, airline_name, start, end):
                SUM(sold_price) AS revenue
         FROM ticket
         WHERE airline_name = :airline_name
+          AND canceled_datetime IS NULL
           AND purchase_datetime >= :start
           AND purchase_datetime <= :end
         GROUP BY month

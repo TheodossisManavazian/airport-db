@@ -67,14 +67,15 @@ def purchase(email: str, data: dict) -> dict:
 
 
 def cancel(email: str, ticket_id: int) -> None:
-    """Cancel only if the flight is more than 24 hours away. Deleting frees the seat."""
+    """Cancel only if the flight is more than 24 hours away. The ticket row is kept
+    (marked canceled) so purchase history survives; the seat is freed."""
     with transaction() as conn:
         ticket = ticket_dao.get_owned(conn, ticket_id, email)
         if ticket is None:
             raise AppError("Ticket not found.", 404)
         if ticket["departure_datetime"] - datetime.now() <= timedelta(hours=24):
             raise AppError("Tickets can only be canceled more than 24 hours before departure.", 400)
-        ticket_dao.delete(conn, ticket_id, email)
+        ticket_dao.cancel(conn, ticket_id, email)
 
 
 def rate(email: str, data: dict) -> None:

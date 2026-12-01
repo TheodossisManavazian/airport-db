@@ -12,7 +12,7 @@ Solo project. Progress report due 11/24, final due 12/08.
 
 | # | Topic | Decision |
 |---|---|---|
-| 1 | Cancel trip | Delete the ticket row. Seat count = tickets sold, so the seat frees up. |
+| 1 | Cancel trip | Keep the ticket row, set `canceled_datetime` (new column). Seats sold, my flights, spending and sales only count tickets with `canceled_datetime IS NULL`, so the seat frees up and canceled tickets are not billed. Buying again inserts a new row, so history is kept. |
 | 2 | Purchase race | Transaction + `SELECT ... FOR UPDATE` on the flight row. |
 | 3 | Pricing | If sold/seats >= 60%, `sold_price = base_price * 1.25`. Stored on the ticket. |
 | 4 | Passwords | md5 hex, hashed in Python (`hashlib.md5`). MySQL 26.10 has no `MD5()` function. Not hashed in React. |
@@ -21,7 +21,7 @@ Solo project. Progress report due 11/24, final due 12/08.
 | 7 | Authorization | Role + ownership checked on the server for every route. Identity comes from the session, never the request. |
 | 8 | Flight status | Staff can set on-time, delayed, canceled. |
 | 9 | Round trip | Two separate result lists (outbound, return). |
-| 10 | Seed data | **Official seed = Part 2 data, unchanged** (`sql/insert_data.sql` is byte-identical to Part 2's). Optional extras live in `sql/extra_demo_data.sql`. |
+| 10 | Seed data | **Official seed = Part 2 data, same rows** (`sql/insert_data.sql` is identical to `tm3098_part_2/insert_data.sql`; both now start with `USE airport_db;`). Optional extras live in `sql/extra_demo_data.sql`. |
 | 11 | Keep it simple | Session cookie, parameterized queries, no custom crypto. Report notes: HTTPS needed in real deployment, md5 is weak but required by spec. |
 
 ## Backend layout
@@ -70,18 +70,19 @@ backend/
 
 - [x] Dropdowns instead of free text so bad values can't be entered: airport From/To on public search, Search & Buy, My Flights and staff Flights; airline on flight status (flight number stays a text box, as in the spec). New public endpoint `GET /api/public/airports`.
 - [x] Polish: staff home dashboard cards (`GET /api/staff/summary`: flights next 30 days, delayed, canceled, tickets and revenue this month), seat-fill bar in flight tables (orange at 60% = surge), customer next-trip card, top destinations chart in staff Reports.
+- [x] Schema changes vs Part 2 (grader feedback on Part 2/3): `ticket.canceled_datetime` (purchase history kept on cancel + rebuy) and `CHECK (card_type IN ('credit','debit'))`. Seed data unchanged (its INSERTs name their columns). Purchase was already a transaction (`FOR UPDATE` on the flight row, then count, then insert). Reviews were already limited to a ticket holder on a landed flight.
 
 ### Run it
 - Demo (one server): `cd frontend && npm run build`, then `cd ../backend && .venv/bin/uvicorn main:app --port 8000`, open http://localhost:8000
 - Dev (hot reload): backend as above, plus `cd frontend && npm run dev`, open http://localhost:5173 (Vite proxies `/api`)
-- Reset data (official seed): `mysql -u root < sql/create_tables.sql` then `(echo "USE airport_db;"; cat sql/insert_data.sql) | mysql -u root`
+- Reset data (official seed): `mysql -u root < sql/create_tables.sql` then `mysql -u root < sql/insert_data.sql`
 - Optional extras on top: `(echo "USE airport_db;"; cat sql/extra_demo_data.sql) | mysql -u root`
 
 ### Behaviors worth knowing (for the write-up)
 - "Last month" revenue = past 30 days, "last year" = past 365 days.
 - Spending default = past 365 days total + last 6 calendar months (zero-filled).
 - Frequent customer = most tickets bought on the airline in past 365 days; ties all returned.
-- Cancel allowed only if departure is more than 24 hours away. Cancel deletes the ticket row.
+- Cancel allowed only if departure is more than 24 hours away. Cancel marks the ticket canceled (row kept).
 - Rating allowed only after the flight has landed and only for a flight the customer holds a ticket on.
 - Staff create-flight requires a future departure; the airplane must belong to the staff member's airline (composite foreign key).
 
@@ -92,5 +93,5 @@ backend/
 
 ## Notes
 
-- Part 3 `sql/`: seed byte-identical to Part 2's; schema is Part 2's with two trailing-comma syntax errors fixed.
+- `sql/create_tables.sql` and `sql/insert_data.sql` are identical to the files in `tm3098_part_2/` (updated to match: trailing-comma fixes, `ticket.canceled_datetime`, `card_type` CHECK, `USE airport_db;` in the insert file). The originally submitted versions are not kept.
 - Test logins: `alice.chen@example.com` / `alice123`, staff `mlopez` / `staff123`.

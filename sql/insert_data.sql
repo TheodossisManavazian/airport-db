@@ -1,3 +1,5 @@
+USE airport_db;
+
 INSERT INTO airline (name) VALUES
     ('Jet Blue'),
     ('Emirates');
