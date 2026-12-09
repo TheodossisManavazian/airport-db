@@ -6,15 +6,24 @@ import { ErrorMsg, OkMsg } from '../../components/Msg'
 
 const EMPTY = { start: '', end: '', source: '', destination: '' }
 
+// YYYY-MM-DD in local time, `days` from today.
+const dateFromToday = (days) => {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return d.toLocaleDateString('en-CA')
+}
+const next30Days = () => ({ ...EMPTY, start: dateFromToday(0), end: dateFromToday(30) })
+
 // Staff home: the airline's flights (next 30 days by default), their customers, and status changes.
 export default function StaffFlights() {
-  const [filters, setFilters] = useState(EMPTY)
+  const [filters, setFilters] = useState(next30Days) // date boxes show the default range
   const [flights, setFlights] = useState(null)
   const [error, setError] = useState('')
   const [ok, setOk] = useState('')
-  const [summary, setSummary] = useState(null)
   const [open, setOpen] = useState(null) // { flight, customers }
   const set = (k) => (e) => setFilters({ ...filters, [k]: e.target.value })
+  const [search, setSearch] = useState('') // flight number, narrows the loaded list in the browser
+  const shown = flights && flights.filter((f) => f.flight_num.toLowerCase().includes(search.trim().toLowerCase()))
 
   const load = useCallback(async (f) => {
     setError('')
@@ -24,12 +33,13 @@ export default function StaffFlights() {
       setError(err.message)
     }
   }, [])
-  const loadSummary = useCallback(() => {
-    api('/staff/summary').then(setSummary).catch((e) => setError(e.message))
-  }, [])
-  useEffect(() => { load({}); loadSummary() }, [load, loadSummary])
+  useEffect(() => { load({}) }, [load])
 
+  const isOpen = (f) => open?.flight.flight_num === f.flight_num && open.flight.departure_datetime === f.departure_datetime
+
+  // Click once to expand the flight's row, again to close it.
   const showCustomers = async (f) => {
+    if (isOpen(f)) return setOpen(null)
     setError('')
     try {
       const customers = await api('/staff/flights/customers', {
@@ -50,35 +60,38 @@ export default function StaffFlights() {
       })
       setOk(`Flight ${f.flight_num} is now ${status}.`)
       load(filters)
-      loadSummary()
     } catch (err) {
       setError(err.message)
     }
   }
 
   const actions = (f) => (
-    <div className="row" style={{ gap: 6 }}>
+    <div className="row-actions">
       <select value={f.status} onChange={(e) => changeStatus(f, e.target.value)}>
         <option value="on-time">on-time</option>
         <option value="delayed">delayed</option>
         <option value="canceled">canceled</option>
       </select>
-      <button className="secondary" onClick={() => showCustomers(f)}>Customers ({f.seats_sold})</button>
+      <button className="secondary" onClick={() => showCustomers(f)}>
+        Customers ({f.seats_sold}) {isOpen(f) ? '▴' : '▾'}
+      </button>
+    </div>
+  )
+
+  const customerList = (f) => isOpen(f) && (
+    <div className="inline-form">
+      {open.customers.length === 0 ? <p className="muted">No tickets sold yet.</p> : (
+        <table style={{ maxWidth: 560 }}>
+          <thead><tr><th>Name</th><th>Email</th><th>Ticket</th><th>Paid</th></tr></thead>
+          <tbody>{open.customers.map((c) => <tr key={c.ticket_id}><td>{c.name}</td><td>{c.email}</td><td>#{c.ticket_id}</td><td>{money(c.sold_price)}</td></tr>)}</tbody>
+        </table>
+      )}
     </div>
   )
 
   return (
     <>
       <h1>Flights</h1>
-      {summary && (
-        <div className="stats">
-          <div className="stat"><b>{summary.next_30_days.flights}</b>Flights, next 30 days</div>
-          <div className="stat"><b>{summary.next_30_days.delayed_count}</b>Delayed</div>
-          <div className="stat"><b>{summary.next_30_days.canceled_count}</b>Canceled</div>
-          <div className="stat"><b>{summary.this_month.tickets_sold}</b>Tickets sold this month</div>
-          <div className="stat"><b>{money(summary.this_month.revenue)}</b>Revenue this month</div>
-        </div>
-      )}
       <div className="card">
         <form className="row" onSubmit={(e) => { e.preventDefault(); load(filters) }}>
           <label>From date<input type="date" value={filters.start} onChange={set('start')} /></label>
@@ -86,26 +99,19 @@ export default function StaffFlights() {
           <label>From<AirportSelect value={filters.source} onChange={set('source')} /></label>
           <label>To<AirportSelect value={filters.destination} onChange={set('destination')} /></label>
           <button type="submit">Filter</button>
-          <button type="button" className="secondary" onClick={() => { setFilters(EMPTY); load({}) }}>Next 30 days</button>
-          <button type="button" className="secondary" onClick={() => { const f = { ...EMPTY, start: '2000-01-01', end: '2100-01-01' }; setFilters(f); load(f) }}>All flights</button>
+          {/* kept together so they never wrap onto separate lines */}
+          <div className="row" style={{ flexWrap: 'nowrap' }}>
+            <button type="button" className="secondary" onClick={() => { setFilters(next30Days()); load({}) }}>Next 30 days</button>
+            <button type="button" className="secondary" onClick={() => { const f = { ...EMPTY, start: '2000-01-01', end: '2100-01-01' }; setFilters(f); load(f) }}>All flights</button>
+          </div>
         </form>
-        <p className="muted">With no dates, flights for the next 30 days are shown.</p>
       </div>
       <ErrorMsg error={error} />
       <OkMsg text={ok} />
-      <div className="scroll"><FlightTable flights={flights} actions={actions} actionsLabel="Status / customers" /></div>
-      {open && (
-        <div className="card" style={{ marginTop: 18 }}>
-          <h2>Customers on {open.flight.flight_num} ({open.flight.departure_airport} to {open.flight.arrival_airport})</h2>
-          {open.customers.length === 0 ? <p className="muted">No tickets sold yet.</p> : (
-            <table style={{ maxWidth: 520 }}>
-              <thead><tr><th>Name</th><th>Email</th><th>Ticket</th></tr></thead>
-              <tbody>{open.customers.map((c) => <tr key={c.ticket_id}><td>{c.name}</td><td>{c.email}</td><td>#{c.ticket_id}</td></tr>)}</tbody>
-            </table>
-          )}
-          <button className="secondary" style={{ marginTop: 10 }} onClick={() => setOpen(null)}>Close</button>
-        </div>
-      )}
+      <label style={{ maxWidth: 260, marginBottom: 10 }}>Search by flight number
+        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="e.g. 601" />
+      </label>
+      <div className="scroll"><FlightTable flights={shown} actions={actions} actionsLabel="Status / customers" detail={customerList} /></div>
     </>
   )
 }

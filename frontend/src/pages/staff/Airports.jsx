@@ -10,7 +10,7 @@ export default function Airports() {
   const [error, setError] = useState('')
   const [ok, setOk] = useState('')
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
-  const load = () => api('/staff/airports').then(setAirports)
+  const load = () => api('/public/airports').then(setAirports)
   useEffect(() => { load() }, [])
 
   const submit = async (e) => {

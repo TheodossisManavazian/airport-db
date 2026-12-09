@@ -73,33 +73,34 @@ export default function MyFlights() {
             <button className="secondary" onClick={() => setConfirming(null)}>Keep</button>
           </div>
         )}
-        {landed && (
+        {/* a canceled flight was never flown, so it cannot be rated (the server checks too) */}
+        {landed && t.status !== 'canceled' && (
           <>
             {t.rating != null && <div>Your rating: {t.rating}/5{t.comment ? ` - "${t.comment}"` : ''}</div>}
             <button className="secondary" onClick={() => setRating({ ticket_id: t.ticket_id, rating: t.rating ?? 5, comment: t.comment ?? '' })}>
               {t.rating != null ? 'Edit rating' : 'Rate'}
             </button>
-            {rating?.ticket_id === t.ticket_id && (
-              <form className="inline-form" onSubmit={(e) => submitRating(e, t)}>
-                <label>Rating
-                  <select value={rating.rating} onChange={(e) => setRating({ ...rating, rating: e.target.value })}>
-                    {[5, 4, 3, 2, 1].map((n) => <option key={n}>{n}</option>)}
-                  </select>
-                </label>
-                <label>Comment
-                  <textarea rows={2} maxLength={500} value={rating.comment} onChange={(e) => setRating({ ...rating, comment: e.target.value })} />
-                </label>
-                <div className="row">
-                  <button type="submit">Save</button>
-                  <button type="button" className="secondary" onClick={() => setRating(null)}>Close</button>
-                </div>
-              </form>
-            )}
           </>
         )}
       </>
     )
   }
+
+  // Rating form, shown under the ticket's row.
+  const ratingForm = (t) => rating?.ticket_id === t.ticket_id && (
+    <form className="inline-form rating-form" onSubmit={(e) => submitRating(e, t)}>
+      <label>Rating
+        <select value={rating.rating} onChange={(e) => setRating({ ...rating, rating: e.target.value })}>
+          {[5, 4, 3, 2, 1].map((n) => <option key={n}>{n}</option>)}
+        </select>
+      </label>
+      <label className="grow">Comment (optional)
+        <textarea rows={2} maxLength={500} value={rating.comment} onChange={(e) => setRating({ ...rating, comment: e.target.value })} />
+      </label>
+      <button type="submit">Save</button>
+      <button type="button" className="secondary" onClick={() => setRating(null)}>Close</button>
+    </form>
+  )
 
   return (
     <>
@@ -128,7 +129,7 @@ export default function MyFlights() {
       </div>
       <ErrorMsg error={error} />
       <OkMsg text={ok} />
-      <div className="scroll"><FlightTable flights={flights} actions={actions} actionsLabel="" /></div>
+      <div className="scroll"><FlightTable flights={flights} actions={actions} actionsLabel="" detail={ratingForm} /></div>
       {flights && flights.length > 0 && (
         <p className="muted">Total of listed tickets: {money(flights.reduce((s, f) => s + Number(f.sold_price), 0))}</p>
       )}

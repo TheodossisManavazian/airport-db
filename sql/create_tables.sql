@@ -31,7 +31,10 @@ CREATE TABLE airplane (
     manufacturer VARCHAR(50) NOT NULL,
     age          INT         NOT NULL,
     PRIMARY KEY (airline_name, airplane_id),
-    FOREIGN KEY (airline_name) REFERENCES airline(name) ON DELETE CASCADE
+    FOREIGN KEY (airline_name) REFERENCES airline(name) ON DELETE CASCADE,
+
+    CHECK (num_seats BETWEEN 1 AND 1000),
+    CHECK (age BETWEEN 0 AND 100)
 );
 
 CREATE TABLE flight (

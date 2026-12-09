@@ -35,11 +35,6 @@ app.include_router(customer.router)
 app.include_router(staff.router)
 
 
-@app.get("/api/health")
-def health():
-    return {"status": "ok"}
-
-
 # Demo mode: serve the built React app (frontend/dist) from this same server.
 # In dev, run `npm run dev` instead and Vite proxies /api here.
 DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"

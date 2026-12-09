@@ -7,18 +7,19 @@ export default function Spending() {
   const [range, setRange] = useState({ start: '', end: '' })
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
+  const [custom, setCustom] = useState(false) // is the shown data for a chosen range?
 
   const load = async (params) => {
     setError('')
     try {
       setData(await api('/customer/spending', { params }))
+      setCustom(Boolean(params.start && params.end))
     } catch (err) {
       setError(err.message)
     }
   }
   useEffect(() => { load({}) }, [])
 
-  const custom = range.start && range.end
   return (
     <>
       <h1>Track my spending</h1>
@@ -41,10 +42,6 @@ export default function Spending() {
           </div>
           <h2>{custom ? 'Month by month' : 'Last 6 months'}</h2>
           <BarChart rows={data.monthly} labelKey="month" valueKey="total" format={money} />
-          <table style={{ marginTop: 14, maxWidth: 360 }}>
-            <thead><tr><th>Month</th><th>Spent</th></tr></thead>
-            <tbody>{data.monthly.map((m) => <tr key={m.month}><td>{m.month}</td><td>{money(m.total)}</td></tr>)}</tbody>
-          </table>
         </div>
       )}
     </>

@@ -4,13 +4,9 @@ from datetime import date
 from fastapi import APIRouter, Query
 
 from services import public_service
+from utils import blank_to_none
 
 router = APIRouter(prefix="/api/public", tags=["public"])
-
-
-def _blank_to_none(value: str | None) -> str | None:
-    value = (value or "").strip()
-    return value or None
 
 
 @router.get("/airlines")
@@ -31,7 +27,7 @@ def search_flights(
     return_date: date | None = None,                        # present = round trip
 ):
     return public_service.search_flights(
-        _blank_to_none(source), _blank_to_none(destination), depart_date, return_date
+        blank_to_none(source), blank_to_none(destination), depart_date, return_date
     )
 
 

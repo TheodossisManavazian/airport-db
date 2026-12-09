@@ -44,17 +44,10 @@ def get_status(conn, airline_name, flight_num, on_date):
         SELECT f.airline_name, f.flight_num, f.departure_datetime, f.arrival_datetime,
                f.departure_airport, dep.city AS departure_city,
                f.arrival_airport,   arr.city AS arrival_city,
-               f.base_price, f.status, f.airplane_id, ap.num_seats,
-               (SELECT COUNT(*) FROM ticket t
-                 WHERE t.airline_name = f.airline_name
-                   AND t.flight_num = f.flight_num
-                   AND t.departure_datetime = f.departure_datetime
-                   AND t.canceled_datetime IS NULL) AS seats_sold
+               f.status
         FROM flight f
         JOIN airport dep ON dep.name = f.departure_airport
         JOIN airport arr ON arr.name = f.arrival_airport
-        JOIN airplane ap ON ap.airline_name = f.airline_name
-                        AND ap.airplane_id  = f.airplane_id
         WHERE f.airline_name = :airline_name
           AND f.flight_num = :flight_num
           AND (:on_date IS NULL OR DATE(f.departure_datetime) = :on_date
@@ -162,20 +155,3 @@ def update_status(conn, airline_name, flight_num, departure_datetime, status) ->
         },
     )
     return result.rowcount
-
-
-def status_counts(conn, airline_name, start, end):
-    """{flights, delayed_count, canceled_count} for one airline's flights departing in a range."""
-    sql = '''
-        SELECT COUNT(*) AS flights,
-               COALESCE(SUM(status = 'delayed'), 0) AS delayed_count,
-               COALESCE(SUM(status = 'canceled'), 0) AS canceled_count
-        FROM flight
-        WHERE airline_name = :airline_name
-          AND departure_datetime >= :start
-          AND departure_datetime <= :end
-    '''
-    row = conn.execute(
-        text(sql), {"airline_name": airline_name, "start": start, "end": end}
-    ).mappings().first()
-    return {k: int(v) for k, v in row.items()}

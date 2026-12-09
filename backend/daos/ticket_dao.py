@@ -44,16 +44,13 @@ def insert(conn, t: dict) -> int:
 
 
 def get_owned(conn, ticket_id, customer_email):
-    """The ticket plus its flight's departure time, only if this customer owns it."""
+    """The ticket and its departure time, only if this customer owns it and it is active."""
     sql = '''
-        SELECT t.ticket_id, f.departure_datetime
-        FROM ticket t
-        JOIN flight f ON f.airline_name = t.airline_name
-                     AND f.flight_num = t.flight_num
-                     AND f.departure_datetime = t.departure_datetime
-        WHERE t.ticket_id = :ticket_id
-          AND t.customer_email = :customer_email
-          AND t.canceled_datetime IS NULL
+        SELECT ticket_id, departure_datetime
+        FROM ticket
+        WHERE ticket_id = :ticket_id
+          AND customer_email = :customer_email
+          AND canceled_datetime IS NULL
     '''
     row = conn.execute(
         text(sql), {"ticket_id": ticket_id, "customer_email": customer_email}
@@ -122,7 +119,7 @@ def list_for_customer(conn, customer_email, start, end, source, destination, air
 
 
 def has_taken(conn, customer_email, airline_name, flight_num, departure_datetime) -> bool:
-    """True if the customer holds a ticket on this flight and it has already landed."""
+    """True if the customer holds a ticket on this flight, it has landed and was not canceled."""
     sql = '''
         SELECT t.ticket_id
         FROM ticket t
@@ -135,6 +132,7 @@ def has_taken(conn, customer_email, airline_name, flight_num, departure_datetime
           AND t.departure_datetime = :departure_datetime
           AND t.canceled_datetime IS NULL
           AND f.arrival_datetime < NOW()
+          AND f.status <> 'canceled'
         LIMIT 1
     '''
     row = conn.execute(
@@ -151,7 +149,7 @@ def has_taken(conn, customer_email, airline_name, flight_num, departure_datetime
 
 def list_customers_for_flight(conn, airline_name, flight_num, departure_datetime):
     sql = '''
-        SELECT c.email, c.name, t.ticket_id
+        SELECT c.email, c.name, t.ticket_id, t.sold_price
         FROM ticket t
         JOIN customer c ON c.email = t.customer_email
         WHERE t.airline_name = :airline_name
@@ -235,30 +233,6 @@ def sales_summary(conn, airline_name, start, end):
         text(sql), {"airline_name": airline_name, "start": start, "end": end}
     ).mappings().first()
     return dict(row)
-
-
-def top_destinations(conn, airline_name, start, end, limit):
-    """Most popular arrival airports by tickets purchased in a range."""
-    sql = '''
-        SELECT f.arrival_airport AS airport, arr.city AS city, COUNT(*) AS tickets
-        FROM ticket t
-        JOIN flight f ON f.airline_name = t.airline_name
-                     AND f.flight_num = t.flight_num
-                     AND f.departure_datetime = t.departure_datetime
-        JOIN airport arr ON arr.name = f.arrival_airport
-        WHERE t.airline_name = :airline_name
-          AND t.canceled_datetime IS NULL
-          AND t.purchase_datetime >= :start
-          AND t.purchase_datetime <= :end
-        GROUP BY f.arrival_airport, arr.city
-        ORDER BY tickets DESC, f.arrival_airport
-        LIMIT :limit
-    '''
-    rows = conn.execute(
-        text(sql),
-        {"airline_name": airline_name, "start": start, "end": end, "limit": limit},
-    )
-    return [dict(r) for r in rows.mappings()]
 
 
 def monthly_sales(conn, airline_name, start, end):

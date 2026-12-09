@@ -59,17 +59,6 @@ def change_status(airline_name: str, flight_num: str, departure_datetime: dateti
         raise AppError("Flight not found for your airline.", 404)
 
 
-def summary(airline_name: str) -> dict:
-    """Dashboard numbers: next 30 days of flights, delays/cancellations, this month's sales."""
-    now = datetime.now()
-    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    with transaction() as conn:
-        return {
-            "next_30_days": flight_dao.status_counts(conn, airline_name, now, now + timedelta(days=30)),
-            "this_month": ticket_dao.sales_summary(conn, airline_name, month_start, now),
-        }
-
-
 # ---- airplanes / airports ----------------------------------------------------
 def list_airplanes(airline_name: str) -> list[dict]:
     with transaction() as conn:
@@ -84,11 +73,6 @@ def add_airplane(airline_name: str, data: dict) -> list[dict]:
             return airplane_dao.list_for_airline(conn, airline_name)
     except IntegrityError:
         raise AppError("Your airline already has an airplane with that ID.", 409)
-
-
-def list_airports() -> list[dict]:
-    with transaction() as conn:
-        return airport_dao.list_all(conn)
 
 
 def add_airport(data: dict) -> None:
@@ -122,29 +106,33 @@ def frequent_customers(airline_name: str) -> dict:
 
 
 def customer_flights(airline_name: str, customer_email: str) -> list[dict]:
-    """Flights this customer has taken (already departed) on this airline only."""
+    """Flights this customer has taken (departed, not canceled) on this airline only."""
     with transaction() as conn:
-        return ticket_dao.list_for_customer(
+        flights = ticket_dao.list_for_customer(
             conn, customer_email, None, datetime.now(), None, None, airline_name
         )
+    return [f for f in flights if f["status"] != "canceled"]
 
 
 # ---- reports -----------------------------------------------------------------
+def _days_ago(now: datetime, days: int) -> datetime:
+    """Start of the day `days` days ago, so every "last month / year" figure uses the same window."""
+    return day_start((now - timedelta(days=days)).date())
+
+
 def sales_report(airline_name: str, start: date | None, end: date | None) -> dict:
     """Tickets sold (and revenue) in a range plus a month-by-month breakdown. Default: last year."""
     if start is None and end is None:
         end_dt = datetime.now()
-        start_dt = end_dt - timedelta(days=365)
+        start_dt = _days_ago(end_dt, 365)
     else:
         start_dt, end_dt = require_range(start, end)
     with transaction() as conn:
         summary = ticket_dao.sales_summary(conn, airline_name, start_dt, end_dt)
         rows = ticket_dao.monthly_sales(conn, airline_name, start_dt, end_dt)
-        destinations = ticket_dao.top_destinations(conn, airline_name, start_dt, end_dt, 5)
     return {
         **summary,
         "period": {"start": start_dt, "end": end_dt},
-        "top_destinations": destinations,
         "monthly": fill_months(rows, start_dt, end_dt, {"tickets_sold": 0, "revenue": 0}),
     }
 
@@ -154,6 +142,6 @@ def revenue(airline_name: str) -> dict:
     now = datetime.now()
     with transaction() as conn:
         return {
-            "last_month": ticket_dao.sales_summary(conn, airline_name, now - timedelta(days=30), now),
-            "last_year": ticket_dao.sales_summary(conn, airline_name, now - timedelta(days=365), now),
+            "last_month": ticket_dao.sales_summary(conn, airline_name, _days_ago(now, 30), now),
+            "last_year": ticket_dao.sales_summary(conn, airline_name, _days_ago(now, 365), now),
         }

@@ -2,7 +2,7 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class LoginIn(BaseModel):
@@ -11,7 +11,25 @@ class LoginIn(BaseModel):
     password: str = Field(min_length=1, max_length=100)
 
 
-class CustomerRegisterIn(BaseModel):
+class RegisterIn(BaseModel):
+    """Shared registration rules: trim text (not passwords), date of birth in the past."""
+
+    @model_validator(mode="before")
+    @classmethod
+    def trim_text(cls, data):
+        if not isinstance(data, dict):
+            return data
+        return {k: v.strip() if isinstance(v, str) and k != "password" else v for k, v in data.items()}
+
+    @field_validator("dob", check_fields=False)
+    @classmethod
+    def dob_in_past(cls, dob: date) -> date:
+        if dob >= date.today():
+            raise ValueError("must be in the past.")
+        return dob
+
+
+class CustomerRegisterIn(RegisterIn):
     email: str = Field(min_length=3, max_length=100, pattern=r"^[^@\s]+@[^@\s]+$")
     password: str = Field(min_length=1, max_length=100)
     name: str = Field(min_length=1, max_length=100)
@@ -26,7 +44,7 @@ class CustomerRegisterIn(BaseModel):
     dob: date
 
 
-class StaffRegisterIn(BaseModel):
+class StaffRegisterIn(RegisterIn):
     username: str = Field(min_length=1, max_length=50)
     password: str = Field(min_length=1, max_length=100)
     first_name: str = Field(min_length=1, max_length=50)
@@ -39,8 +57,6 @@ class StaffRegisterIn(BaseModel):
 
 # ---- customer ----------------------------------------------------------------
 from datetime import datetime  # noqa: E402
-
-from pydantic import model_validator  # noqa: E402
 
 
 class PurchaseIn(BaseModel):

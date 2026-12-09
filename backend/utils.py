@@ -16,6 +16,12 @@ def hash_password(password: str) -> str:
     return hashlib.md5(password.encode()).hexdigest()
 
 
+def blank_to_none(value: str | None) -> str | None:
+    """Empty search boxes mean "no filter"."""
+    value = (value or "").strip()
+    return value or None
+
+
 def current_price(base_price, seats_sold: int, num_seats: int):
     """Base price, plus 25% once 60% or more of the seats are sold."""
     from decimal import ROUND_HALF_UP, Decimal
@@ -27,7 +33,7 @@ def current_price(base_price, seats_sold: int, num_seats: int):
 
 
 # ---- dates / ranges ---------------------------------------------------------
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time
 
 
 def day_start(d: date) -> datetime:

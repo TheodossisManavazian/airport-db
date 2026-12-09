@@ -9,18 +9,7 @@ def insert(conn, s: dict, password_hash: str) -> None:
         VALUES
           (:username, :password, :first_name, :last_name, :dob, :email, :airline_name)
     '''
-    conn.execute(
-        text(sql),
-        {
-            "username": s["username"],
-            "password": password_hash,
-            "first_name": s["first_name"],
-            "last_name": s["last_name"],
-            "dob": s["dob"],
-            "email": s["email"],
-            "airline_name": s["airline_name"],
-        },
-    )
+    conn.execute(text(sql), {**s, "password": password_hash})
 
 
 def get_by_credentials(conn, username: str, password_hash: str):

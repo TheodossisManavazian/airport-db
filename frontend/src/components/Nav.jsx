@@ -30,9 +30,10 @@ export default function Nav() {
   return (
     <nav>
       <span className="brand">Air Ticket Reservation</span>
+      {/* customers get search and status on Search & Buy instead */}
+      {session?.role !== 'customer' && <NavLink to="/" end>Home</NavLink>}
       {!session && (
         <>
-          <NavLink to="/" end>Search Flights</NavLink>
           <NavLink to="/login">Login</NavLink>
           <NavLink to="/register">Register</NavLink>
         </>

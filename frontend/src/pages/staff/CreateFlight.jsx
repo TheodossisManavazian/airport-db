@@ -19,7 +19,7 @@ export default function CreateFlight() {
 
   const refresh = () => api('/staff/flights').then(setUpcoming)
   useEffect(() => {
-    api('/staff/airports').then((a) => {
+    api('/public/airports').then((a) => {
       setAirports(a)
       setForm((f) => ({ ...f, departure_airport: a[0]?.name ?? '', arrival_airport: a[1]?.name ?? a[0]?.name ?? '' }))
     })

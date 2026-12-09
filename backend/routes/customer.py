@@ -10,13 +10,9 @@ from fastapi import APIRouter, Depends, Query
 import auth
 from schemas import PurchaseIn, RatingIn
 from services import customer_service
+from utils import blank_to_none
 
 router = APIRouter(prefix="/api/customer", tags=["customer"])
-
-
-def _blank_to_none(value: str | None) -> str | None:
-    value = (value or "").strip()
-    return value or None
 
 
 @router.get("/flights")
@@ -28,7 +24,7 @@ def my_flights(
     user: dict = Depends(auth.require_customer),
 ):
     return customer_service.my_flights(
-        user["email"], start, end, _blank_to_none(source), _blank_to_none(destination)
+        user["email"], start, end, blank_to_none(source), blank_to_none(destination)
     )
 
 

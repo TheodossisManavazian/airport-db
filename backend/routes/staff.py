@@ -9,19 +9,9 @@ from fastapi import APIRouter, Depends, Query
 import auth
 from schemas import AirplaneIn, AirportIn, FlightIn, StatusIn
 from services import staff_service
+from utils import blank_to_none
 
 router = APIRouter(prefix="/api/staff", tags=["staff"])
-
-
-def _blank_to_none(value: str | None) -> str | None:
-    value = (value or "").strip()
-    return value or None
-
-
-# ---- dashboard ---------------------------------------------------------------
-@router.get("/summary")
-def summary(user: dict = Depends(auth.require_staff)):
-    return staff_service.summary(user["airline_name"])
 
 
 # ---- flights -----------------------------------------------------------------
@@ -34,7 +24,7 @@ def list_flights(
     user: dict = Depends(auth.require_staff),
 ):
     return staff_service.list_flights(
-        user["airline_name"], start, end, _blank_to_none(source), _blank_to_none(destination)
+        user["airline_name"], start, end, blank_to_none(source), blank_to_none(destination)
     )
 
 
@@ -69,11 +59,6 @@ def list_airplanes(user: dict = Depends(auth.require_staff)):
 @router.post("/airplanes", status_code=201)
 def add_airplane(body: AirplaneIn, user: dict = Depends(auth.require_staff)):
     return staff_service.add_airplane(user["airline_name"], body.model_dump())
-
-
-@router.get("/airports")
-def list_airports(user: dict = Depends(auth.require_staff)):
-    return staff_service.list_airports()
 
 
 @router.post("/airports", status_code=201)

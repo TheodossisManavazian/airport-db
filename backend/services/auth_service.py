@@ -16,14 +16,18 @@ def register_customer(data: dict) -> None:
 
 
 def register_staff(data: dict) -> None:
-    try:
-        with transaction() as conn:
-            if not airline_dao.exists(conn, data["airline_name"]):
-                raise AppError("Unknown airline.", 400)
+    # One transaction: raising inside it also rolls back the staff row.
+    with transaction() as conn:
+        if not airline_dao.exists(conn, data["airline_name"]):
+            raise AppError("Unknown airline.", 400)
+        try:
             airline_staff_dao.insert(conn, data, hash_password(data["password"]))
+        except IntegrityError:
+            raise AppError("That username is already taken.", 409)
+        try:
             staff_phone_dao.insert_many(conn, data["username"], data["phone_nums"])
-    except IntegrityError:
-        raise AppError("That username is already taken.", 409)
+        except IntegrityError:
+            raise AppError("Each phone number can only be entered once.", 409)
 
 
 def login(role: str, username: str, password: str) -> dict:

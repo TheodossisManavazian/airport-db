@@ -25,7 +25,7 @@ export default function App() {
       <main>
         <Routes>
           {/* public */}
-          <Route path="/" element={session ? <Navigate to={`/${session.role}`} replace /> : <Home />} />
+          <Route path="/" element={session?.role === 'customer' ? <Navigate to="/customer" replace /> : <Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 

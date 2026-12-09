@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api, fmtDateTime, money } from '../../api'
 import FlightSearch from '../../components/FlightSearch'
+import FlightStatus from '../../components/FlightStatus'
 import { ErrorMsg, OkMsg } from '../../components/Msg'
 
 const CARD0 = { card_type: 'credit', card_number: '', name_on_card: '', card_expiration: '' }
@@ -71,6 +72,7 @@ export default function SearchAndBuy() {
       )}
       {!buying && <ErrorMsg error={error} />}
       <FlightSearch key={version} actions={actions} actionsLabel="" />
+      <FlightStatus />
     </>
   )
 }
